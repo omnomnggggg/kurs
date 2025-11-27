@@ -1,0 +1,1595 @@
+
+#include <iostream>
+#include <Windows.h>
+#include <string>
+#include <iomanip>
+#include <unordered_set>
+
+//================= ??????? ?????? ================
+
+size_t userSize = 2;
+size_t staffCount = 1;
+std::string userStatus[3]{ "????? ?????????????", "?????????????", "?????????" };
+std::string* loginArr = new std::string[userSize]{ "admin", "user" };
+std::string* passArr = new std::string[userSize]{ "admin123", "user123" };
+std::string* statusArr = new std::string[userSize]{ userStatus[0], userStatus[2] };
+double* salseArr = new double[userSize] {0.0, 0.0};
+unsigned int* userIdArr = new unsigned int[userSize] {1, 2};
+unsigned int currentID = 0;
+std::string currentStatus;
+
+void ChangeUserAccounts();
+void ShowUsers(int mode = 0);
+void AddNewUser();
+void ChangePass();
+void DeleteUser();
+
+//====================================================
+
+//====================== ????? =========================
+
+size_t storageSize = 0;
+size_t maxItemSize = 299;
+unsigned int* idArr = nullptr;
+std::string* nameArr = nullptr;
+double* priceArr = nullptr;
+unsigned int* countArr = nullptr;
+bool isStorageCreate = false;
+
+void CreateStorage();
+void CreateNewStorage();
+void ShowStorage(int mode = 0);
+void AddStorageItem();
+void RemoveStorageItem();
+void ChengePrice();
+
+void ChangeStorage();
+void AddNewItem();
+void ChengeName();
+void DeleteItem();
+
+//=====================================================
+
+//===================== ????????? ======================
+
+std::unordered_set<char> spesialSymbols;
+std::unordered_set<char> passSymbols;
+bool isPassSetCreated = false;
+bool isSetCreated = false;
+
+void Start();
+void CreateStorage();
+void Getline(std::string& str);
+void SwohSuperAgminMenu();
+void SetSpesialSymbols();
+void SetPassSymbols();
+bool CheckPass(const std::string& str);
+bool Login();
+bool IsNumber(std::string& str);
+bool CheckLogin(const std::string& str);
+inline void Getline(std::string& str);
+inline void Err();
+
+//======================================================
+
+//====================== ??????? =======================
+
+size_t checkSize = 0;
+int* idArrCheck;
+std::string* nameArrCheck;
+unsigned int* countArrCheck;
+double* priceArrCheck;
+double* totalPriceArrCheck;
+
+double ceshIncome = 0;
+double bankIncome = 0.0;
+double cash = 100000 + rand() % 100000;
+
+void Selling();
+void CheckArrPushback();
+void PrintCheck(double& totalSum);
+
+//======================================================
+
+int main() {
+	SetConsoleCP(1251);
+	SetConsoleOutputCP(1251);
+	srand(time(NULL));
+
+	Start();
+
+	delete[]loginArr, passArr, statusArr, salseArr, userIdArr;
+
+	if (isStorageCreate)
+	{
+		delete[]idArr, nameArr, countArr, priceArr;
+	}
+
+	return 0;
+}
+
+template<typename ArrType>
+void FillArr(ArrType* dynamicArr, ArrType* staticArr, size_t arraySize) {
+	for (size_t i = 0; i < arraySize; i++)
+	{
+		dynamicArr[i] = staticArr[i];
+	}
+}
+
+bool IsNumber(std::string& str) {
+	if (str.size() <= 0 || str.size() >= 10)
+	{
+		std::cout << "??????????? ????\n";
+		std::cout << "?????? ??????? ?????: ?? 1 ?? 9 ???????? ????????????\n\n";
+		Sleep(1500);
+		return false;
+	}
+	for (size_t i = 0; i < str.size(); i++)
+	{
+		if (!std::isdigit(str[i]))
+		{
+			std::cout << "??????????? ????\n";
+			std::cout << "?????? ??????? ?????: ????????? ?????? ?? ???????? ??????\n\n";
+			Sleep(1500);
+			return false;
+		}
+	}
+	return true;
+}
+
+void Getline(std::string& str) {
+	std::getline(std::cin, str, '\n');
+}
+
+bool CheckLogin(const std::string& str) {
+	if (str.size() < 5 || str.size() >= 20)
+	{
+		std::cout << "???????????? ????? ??????! ?? 5 ?? 20\n";
+		Sleep(1500);
+		return false;
+	}
+
+	for (char sym : str)
+	{
+		if (!spesialSymbols.count(sym))
+		{
+			std::cout << "??????????? ?????? ? ??????!\n";
+			Sleep(1500);
+			return false;
+		}
+	}
+
+	for (size_t i = 0; i < userSize; i++)
+	{
+		if (str == loginArr[i])
+		{
+			std::cout << "??? ??? ??????!\n\n";
+			Sleep(1500);
+			return false;
+		}
+	}
+
+	return true;
+}
+
+void SetSpesialSymbols() {
+	for (char i = '0'; i <= '9'; i++)
+	{
+		spesialSymbols.insert(i);
+	}
+
+	for (char i = 'A'; i <= 'Z'; i++)
+	{
+		spesialSymbols.insert(i);
+	}
+
+	for (char i = 'a'; i <= 'z'; i++)
+	{
+		spesialSymbols.insert(i);
+	}
+	isSetCreated = true;
+}
+
+void SetPassSymbols() {
+	for (char i = '!'; i <= '&'; i++)
+	{
+		passSymbols.insert(i);
+	}
+
+	for (char i = '('; i <= '+'; i++)
+	{
+		passSymbols.insert(i);
+	}
+
+	for (char i = '.'; i <= '~'; i++)
+	{
+		passSymbols.insert(i);
+	}
+	isPassSetCreated = true;
+}
+
+bool CheckPass(const std::string& str) {
+	if (str.size() < 8 || str.size() > 30)
+	{
+		std::cout << "?????? ????? ??????\n";
+		Sleep(1500);
+		return false;
+	}
+
+	int numCount = 0, sumCount = 0;
+
+	std::unordered_set<char> specialPassSym{ '!', '@', '#', '%', '$', '^', '&', '*', '(', ')', '_', '-', '=',
+	'+', '/', '?', '|', '\\', '\"', '\'', ',', '.', '<', '>', '~', '`', ':', ';', '{', '}', '[', ']' };
+
+	for (char sym : str)
+	{
+		if (!passSymbols.count(sym))
+		{
+			std::cout << "??????????? ????\n";
+			Sleep(1500);
+			return false;
+		}
+
+		if (std::isdigit(sym))
+		{
+			numCount++;
+		}
+
+		if (specialPassSym.count(sym))
+		{
+			sumCount++;
+		}
+	}
+
+	if (numCount > 2 && sumCount > 2)
+	{
+		return true;
+	}
+	else
+	{
+		std::cout << "??????? 3 ??????? ? 3 ?????";
+		return false;
+	}
+}
+
+void Start() {
+	std::cout << "\n\n\n\t\t\t===| ????? ?????????? ? ??????????? ??????? Azazin! |===\n\n\n";
+
+	std::string choose;
+
+	if (Login())
+	{
+		system("cls");
+		if (currentStatus == userStatus[0])
+		{
+			while (true)
+			{
+				std::cout << "???????? ??? ??????..\n1 - ???????\n2 - ?????\n???? -> ";
+				Getline(choose);
+				if (choose == "1")
+				{
+					if (isStorageCreate == false)
+					{
+						CreateStorage();
+					}
+					system("cls");
+					SwohSuperAgminMenu();
+					break;
+				}
+				else if (choose == "2")
+				{
+					if (isStorageCreate == false)
+					{
+						CreateNewStorage();
+					}
+					system("cls");
+					SwohSuperAgminMenu();
+					break;
+				}
+				else
+				{
+					Err();
+				}
+			}
+		}
+		else if (currentStatus == userStatus[1])
+		{
+			if (isStorageCreate == false)
+			{
+				CreateStorage();
+			}
+		}
+		else if (currentStatus == userStatus[2])
+		{
+			if (isStorageCreate == false)
+			{
+				CreateStorage();
+			}
+		}
+	}
+	else
+	{
+		system("cls");
+		std::cout << "\n\n\n?????????? ??????\n";
+		Sleep(2000);
+		system("cls");
+	}
+}
+
+void Err() {
+	std::cout << "??????????? ????!\n";
+	Sleep(1500);
+	system("cls");
+}
+
+void Selling() {
+	std::string chooseId, chooseCount, chooseMoney, choose;
+	unsigned int id = 0, count = 0, index = -1;
+	double money = 0.0, totalSum = 0.0;
+
+	while (true)
+	{
+		ShowStorage();
+
+		std::cout << "\n??????? ID ?????? ??? ??????? ??? \"exit\" ?????????? ??????? -> ";
+		Getline(chooseId);
+		if (chooseId == "exit")
+		{
+			PrintCheck(totalSum);
+			system("pause");
+		}
+
+		if (IsNumber(chooseId))
+		{
+			id = std::stoi(chooseId) - 1;
+			if (id < 0 || id > storageSize - 1)
+			{
+				std::cout << "?????? ID\n";
+				Sleep(1500);
+				continue;
+			}
+		}
+		else
+		{
+			continue;
+		}
+
+		std::cout << "\n??????? ???-?? ?????? ??? \"exit\" ??? ?????? ??????? ?????? -> ";
+		Getline(chooseCount);
+		if (chooseCount == "exit")
+		{
+			std::cout << "?????? ??????? ?????? -> " << nameArr[id] << "\n\n";
+			Sleep(1500);
+			continue;
+		}
+
+		if (IsNumber(chooseCount))
+		{
+			id = std::stoi(chooseCount);
+			if (count < 1 || count > countArr[id])
+			{
+				std::cout << "?????? ???-??! ????????: " << countArr[id] << "\n\n";
+				Sleep(1500);
+				continue;
+			}
+		}
+		else
+		{
+			continue;
+		}
+
+		CheckArrPushback();
+		index++;
+		idArrCheck[index] = idArr[id];
+		nameArrCheck[index] = nameArr[id];
+		priceArrCheck[index] = priceArr[id];
+		countArrCheck[index] = count;
+		totalPriceArrCheck[index] = count * priceArr[id];
+		countArr[id] -= count;
+		totalSum += totalPriceArrCheck[index];
+
+		std::cout << "\n????? ??????? ???????? ? ???!\n\n";
+
+		Sleep(1500);
+	}
+}
+
+void CheckArrPushback() {
+	checkSize++;
+	int* idArrCheckTemp = new int[checkSize];
+	std::string* nameArrCheckTemp = new std::string[checkSize];
+	unsigned int* countArrCheckTemp = new unsigned int[checkSize];
+	double* priceArrCheckTemp = new double[checkSize];
+	double* totalPriceArrCheckTemp = new double[checkSize];
+
+	FillArr(idArrCheckTemp, idArrCheck, checkSize - 1);
+	FillArr(nameArrCheckTemp, nameArrCheck, checkSize - 1);
+	FillArr(countArrCheckTemp, countArrCheck, checkSize - 1);
+	FillArr(priceArrCheckTemp, priceArrCheck, checkSize - 1);
+	FillArr(totalPriceArrCheckTemp, totalPriceArrCheck, checkSize - 1);
+
+	std::swap(idArrCheckTemp, idArrCheck);
+	std::swap(nameArrCheckTemp, nameArrCheck);
+	std::swap(countArrCheckTemp, countArrCheck);
+	std::swap(priceArrCheckTemp, priceArrCheck);
+	std::swap(totalPriceArrCheckTemp, totalPriceArrCheck);
+
+	delete[]idArrCheckTemp, nameArrCheckTemp, countArrCheckTemp, priceArrCheckTemp, totalPriceArrCheckTemp;
+}
+
+void PrintCheck(double& totalSum) {
+	std::cout << "?\t" << "ID\t" << std::left << std::setw(25) << "???????? ??????\t\t" << "???? ?? ??\t" << "??? - ??\t" << "?????\n";
+
+	for (size_t i = 0; i < checkSize; i++)
+	{
+		std::cout << i + 1 << "\t" << idArrCheck[i] << "\t" << std::left << std::setw(25) << nameArrCheck[i] << "\t" << priceArrCheck[i] << "\t\t" << countArrCheck[i] << totalPriceArrCheck[i] << "\n";
+	}
+	std::cout << "\n????? ? ?????? -> " << totalSum << "\n\n";
+}
+
+bool Login() {
+	std::string login, pass;
+
+	while (true)
+	{
+		std::cout << "??????? ????? -> ";
+		Getline(login);
+		std::cout << "??????? ?????? -> ";
+		Getline(pass);
+
+		if (login == "exit" && pass == "exit")
+		{
+			currentStatus = "";
+			return false;
+		}
+
+		for (size_t i = 0; i < userSize; i++)
+		{
+			if (login == loginArr[i] && pass == passArr[i])
+			{
+				system("cls");
+				std::cout << "????? ??????????, " << loginArr[i] << "\n\n";
+				std::cout << "??? ??????: " << statusArr[i] << "\n\n";
+				currentStatus = statusArr[i];
+				currentID = userIdArr[i];
+				return true;
+			}
+		}
+		Err();
+	}
+}
+
+void ChangeUserAccounts() {
+	std::string choose;
+	if (isSetCreated == false)
+	{
+		SetSpesialSymbols();
+	}
+	if (isPassSetCreated == false)
+	{
+		SetPassSymbols();
+	}
+
+	while (true)
+	{
+		system("cls");
+		std::cout << "1 - ???????? ?????? ????????????\n";
+		std::cout << "2 - ???????? ?????????????\n";
+		std::cout << "3 - ???????? ?????? ????????????\n";
+		std::cout << "4 - ???????? ??????? ??????\n";
+		std::cout << "0 - ????? ?? ????????? ????????\n";
+		std::cout << "???? -> ";
+		Getline(choose);
+		if (choose == "1")
+		{
+			AddNewUser();
+		}
+		else if (choose == "2" && userSize > 1)
+		{
+			ShowUsers();
+		}
+		else if (choose == "3" && userSize > 1)
+		{
+			ChangePass();
+		}
+		else if (choose == "4" && userSize > 1)
+		{
+			DeleteUser();
+		}
+		else if (choose == "0")
+		{
+			if (userSize < 1)
+			{
+				std::cout << "??? ????????? ?????????????\n";
+			}
+			system("cls");
+			break;
+		}
+		else
+		{
+			Err();
+		}
+	}
+}
+
+void ShowUsers(int mode) {
+	if (mode == 0)
+	{
+		system("cls");
+		std::cout << "?\t" << std::left << std::setw(12) << "?????\t\t" << "??????\t\t\t" << "????\n";
+
+		for (size_t i = 1; i < userSize; i++)
+		{
+			std::cout << i << "\t" << std::left << std::setw(8) << loginArr[i] << "\t\t" << passArr[i] << "\t\t\t" << statusArr[i] << "\n";
+		}
+		system("pause");
+	}
+	else if (mode == 1)
+	{
+		system("cls");
+		std::cout << "?\t" << std::left << std::setw(12) << "?????\t\t" << "??????\t\t\t" << "????\n";
+
+		for (size_t i = 0; i < userSize; i++)
+		{
+			std::cout << i << "\t" << std::left << std::setw(8) << loginArr[i] << "\t\t" << passArr[i] << "\t\t\t" << statusArr[i] << "\n";
+		}
+		Sleep(2000);
+	}
+}
+
+void AddNewUser() {
+	std::string newLogin, newPass, newRole, choose;
+	bool exit = true;
+
+	while (exit)
+	{
+		while (true)
+		{
+			system("cls");
+			std::cout << "??????? ????? ?????? ???????????? ??? \"exit\" ??? ?????? -> ";
+			Getline(newLogin);
+			if (newLogin == "exit")
+			{
+				std::cout << "?????? ?????????? ?????? ????????????!\n";
+				Sleep(1500);
+				exit = false;
+				break;
+			}
+			if (CheckLogin(newLogin))
+			{
+				break;
+			}
+			else
+			{
+				std::cout << "?????????? ???????: a-z, A-Z, 0-9\n\n";
+				Sleep(1500);
+			}
+		}
+
+		while (exit)
+		{
+			system("cls");
+			std::cout << "??????? ?????? ?????? ???????????? ??? \"exit\" ??? ?????? -> ";
+			Getline(newPass);
+			if (newPass == "exit")
+			{
+				std::cout << "?????? ?????????? ?????? ????????????!\n";
+				Sleep(1500);
+				exit = false;
+				break;
+			}
+			if (CheckPass(newPass))
+			{
+				break;
+			}
+			else
+			{
+				std::cout << "?????????? ???????: a-z, A-Z, 0-9 + ???????\n\n";
+				Sleep(1500);
+			}
+		}
+
+		while (exit)
+		{
+			system("cls");
+			std::cout << "???????? ???? ??? ?????? ???????????? ??? \"exit\" ??? ??????:\n";
+			std::cout << "1 - ?????????????\n2 - ?????????\n???? -> ";
+			Getline(choose);
+			if (choose == "exit")
+			{
+				std::cout << "?????? ?????????? ?????? ????????????!\n";
+				Sleep(1500);
+				exit = false;
+				break;
+			}
+			if (choose == "1")
+			{
+				newRole = userStatus[1];
+				break;
+			}
+			else if (choose == "2")
+			{
+				newRole = userStatus[2];
+				break;
+			}
+			else
+			{
+				Err();
+			}
+
+		}
+
+		while (exit)
+		{
+			system("cls");
+			std::cout << "???????????? -> " << newLogin << "\n";
+			std::cout << "?????? -> " << newPass << "\n";
+			std::cout << "???? -> " << newRole << "\n";
+
+			std::cout << "????????????\n1 - ??\t2 - ???\n???? -> ";
+			Getline(choose);
+			if (choose == "1")
+			{
+				userSize++;
+				if (newRole == userStatus[2])
+				{
+					staffCount++;
+				}
+				std::string* loginArrTemp = new std::string[userSize];
+				std::string* passArrTemp = new std::string[userSize];
+				std::string* statusArrTemp = new std::string[userSize];
+				double* salseArrTemp = new double[userSize];
+				unsigned int* userIDTemp = new unsigned int[userSize];
+
+				FillArr(loginArrTemp, loginArr, userSize - 1);
+				FillArr(passArrTemp, passArr, userSize - 1);
+				FillArr(statusArrTemp, statusArr, userSize - 1);
+				FillArr(salseArrTemp, salseArr, userSize - 1);
+				FillArr(userIDTemp, userIdArr, userSize - 1);
+
+				loginArrTemp[userSize - 1] = newLogin;
+				passArrTemp[userSize - 1] = newPass;
+				statusArrTemp[userSize - 1] = newRole;
+				salseArrTemp[userSize - 1] = 0.0;
+				userIDTemp[userSize - 1] = userSize;
+
+				std::swap(loginArrTemp, loginArr);
+				std::swap(passArrTemp, passArr);
+				std::swap(statusArrTemp, statusArr);
+				std::swap(salseArrTemp, salseArr);
+				std::swap(userIDTemp, userIdArr);
+
+				delete[]loginArrTemp, passArrTemp, statusArrTemp, salseArrTemp, userIDTemp;
+				std::cout << "???? ??????????...";
+				Sleep(1500);
+				std::cout << "???????????? ??????? ????????!";
+				exit = false;
+				Sleep(1500);
+				break;
+			}
+			else if (choose == "2")
+			{
+				std::cout << "??????\n";
+				Sleep(1500);
+				break;
+			}
+			else
+			{
+				Err();
+			}
+		}
+	}
+}
+
+void ChangePass() {
+	std::string newPass1, newPass2, choose;
+	int userNumber = 0;
+	int isAdmin = 0;
+
+	while (true)
+	{
+		if (currentStatus == userStatus[0])
+		{
+			ShowUsers(1);
+			isAdmin = 0;
+		}
+		else
+		{
+			ShowUsers();
+			isAdmin = 1;
+		}
+		system("cls"); std::cout << "???????? ????? ???????????? ??? \"exit\" ??? ?????? -> ";
+		Getline(choose);
+		if (choose == "exit")
+		{
+			std::cout << "?????? ????????? ??????!\n";
+			Sleep(1500);
+			break;
+		}
+		else if (IsNumber(choose))
+		{
+			userNumber = std::stoi(choose);
+			if (userNumber < isAdmin || userNumber > userSize - 1)
+			{
+				std::cout << "???????????? ? ????? ??????? ?? ??????????!\n";
+				Sleep(1500);
+				break;
+			}
+
+			if (currentStatus == userStatus[1] && statusArr[userNumber] == userStatus[1])
+			{
+				std::cout << "?????? ?????? ?????? ???????????????\n";
+				Sleep(1500);
+				break;
+			}
+
+			for (size_t i = isAdmin; i < userSize; i++)
+			{
+				if (i == userNumber)
+				{
+					system("cls");
+					std::cout << "??????? ????? ?????? ??? ???????????? -> " << loginArr[i] << " -> ";
+					Getline(newPass1);
+					std::cout << "??????????? ?????? ??? ???????????? " << loginArr[i] << " -> ";
+					Getline(newPass2);
+					if (CheckPass(newPass1) && CheckPass(newPass2) && newPass1 == newPass2)
+					{
+						passArr[i] = newPass1;
+						std::cout << "???????\n";
+						Sleep(1500);
+						break;
+					}
+					else
+					{
+						std::cout << "????????? ???????\n";
+						Sleep(1500);
+						i--;
+					}
+				}
+			}
+		}
+		else
+		{
+			Err();
+		}
+	}
+}
+
+void DeleteUser() {
+	std::string chooseId, choose, checkPass;
+	int userNumber = 0;
+	int isAdmin = 0;
+
+	while (true)
+	{
+		if (currentStatus == userStatus[0])
+		{
+			if (userSize < 2)
+			{
+				std::cout << "??? ????????? ????????????? ??? ????????\n";
+				Sleep(1500);
+				break;
+			}
+			ShowUsers();
+			isAdmin = 1;
+		}
+		else if (currentStatus == userStatus[1])
+		{
+			if (staffCount < 1)
+			{
+				std::cout << "??? ????????? ????????????? ??? ????????\n";
+				Sleep(1500);
+				break;
+			}
+		}
+		ShowUsers();
+		isAdmin = 1;
+		std::cout << "??????? ????? ???????????? ??? ???????? -> ";
+		Getline(choose);
+		if (choose == "exit")
+		{
+			std::cout << "?????? ????????? ??????!\n";
+			Sleep(1500);
+			break;
+		}
+		else if (IsNumber(choose))
+		{
+			userNumber = std::stoi(choose);
+			if (userNumber < isAdmin || userNumber > userSize - 1)
+			{
+				std::cout << "???????????? ? ????? ??????? ?? ??????????!\n";
+				Sleep(1500);
+			}
+			for (size_t i = isAdmin; i < userSize; i++)
+			{
+				if (i == userNumber)
+				{
+					system("cls");
+
+					if (currentStatus == userStatus[1] && statusArr[userNumber] != userStatus[2])
+					{
+						std::cout << "?????? ??????? ???????????????\n";
+						Sleep(1500);
+						break;
+					}
+
+					std::cout << "???????? ???????????? -> " << loginArr[i] << "\n\n";
+					std::cout << "??? ????????????? ??????? ?????? ????? ?????????????? ??? \"exit\" ??? ?????? ->";
+					Getline(checkPass);
+					if (checkPass == "exit")
+					{
+						std::cout << "?????? ???????? ???????????? -> " << loginArr[i] << "\n\n";
+						Sleep(1500);
+						break;
+					}
+					else if (checkPass == passArr[0])
+					{
+						userSize--;
+						if (statusArr[userNumber] == userStatus[2])
+						{
+							staffCount--;
+						}
+						std::string* loginArrTemp = new std::string[userSize];
+						std::string* passArrTemp = new std::string[userSize];
+						std::string* statusArrTemp = new std::string[userSize];
+						double* salseArrTemp = new double[userSize];
+						unsigned int* userIDTemp = new unsigned int[userSize];
+
+						for (size_t i = 0, c = 0; i < userSize; i++, c++)
+						{
+							if (userNumber == c)
+							{
+								c++;
+							}
+							loginArrTemp[i] = loginArr[c];
+							passArrTemp[i] = passArr[c];
+							statusArrTemp[i] = statusArr[c];
+							salseArrTemp[i] = salseArr[c];
+							userIDTemp[i] = userIdArr[c];
+						}
+
+						std::swap(loginArrTemp, loginArr);
+						std::swap(passArrTemp, passArr);
+						std::swap(statusArrTemp, statusArr);
+						std::swap(salseArrTemp, salseArr);
+						std::swap(userIDTemp, userIdArr);
+
+						delete[]loginArrTemp, passArrTemp, statusArrTemp, salseArrTemp, userIDTemp;
+						std::cout << "???? ??????????...";
+						Sleep(1500);
+						std::cout << "???????????? ??????? ??????!";
+						Sleep(1500);
+						break;
+					}
+					else
+					{
+						std::cout << "??????????? ??????\n";
+						Sleep(1500);
+						i--;
+					}
+				}
+			}
+		}
+		else
+		{
+			Err();
+		}
+	}
+}
+
+void CreateStorage() {
+	const size_t staticSize = 10;
+
+	unsigned int id[staticSize]{ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
+	std::string name[staticSize]
+	{
+		"PokoMacdonalds",
+		"PokoRostics",
+		"SamsugXSsamsa",
+		"XXSPoko17",
+		"iPhone28ULTRA",
+		"GooglePXL",
+		"GoogleHD",
+		"CleshRoyle",
+		"Brawlsung",
+		"MagmaCUB"
+	};
+	double price[staticSize]
+	{
+		14500, 14550, 23900, 15000, 300000, 10000, 10100, 12040, 16250, 25090
+	};
+	unsigned int count[staticSize]{ 23, 24, 10, 30, 2, 15, 14, 26, 18, 8 };
+
+	if (isStorageCreate)
+	{
+		delete[]idArr, nameArr, countArr, priceArr;
+	}
+
+	storageSize = staticSize;
+	idArr = new unsigned int[storageSize];
+	nameArr = new std::string[storageSize];
+	countArr = new unsigned int[storageSize];
+	priceArr = new double[storageSize];
+	isStorageCreate = true;
+
+	FillArr(idArr, id, storageSize);
+	FillArr(nameArr, name, storageSize);
+	FillArr(countArr, count, storageSize);
+	FillArr(priceArr, price, storageSize);
+
+}
+
+void CreateNewStorage() {
+	system("cls");
+
+	std::string choose;
+
+	while (true)
+	{
+		std::cout << "1 - ?????? ???????\n";
+		std::cout << "2 - ???????? ?????\n";
+		std::cout << "3 - ????????? ?????\n";
+		std::cout << "4 - ??????? ?????\n";
+		std::cout << "5 - ??????? ????\n";
+		std::cout << "1 - ????????????? ?????\n";
+		std::cout << "2 - ????????????? ????????\n";
+		std::cout << "8 - ????? ? ???????\n";
+		std::cout << "0 - ??????? ?????\n";
+		std::cout << "???? -> ";
+		Getline(choose);
+
+		if (choose == "1")
+		{
+
+		}
+		else if (choose == "2" && storageSize > 0)
+		{
+
+			ShowStorage();
+		}
+		else if (choose == "3" && storageSize > 0)
+		{
+			AddStorageItem();
+		}
+		else if (choose == "4" && storageSize > 0)
+		{
+			RemoveStorageItem();
+		}
+		else if (choose == "5" && storageSize > 0)
+		{
+			ChengePrice();
+		}
+		else if (choose == "6")
+		{
+			ChangeStorage();
+		}
+		else if (choose == "7")
+		{
+			ChangeUserAccounts();
+		}
+		else if (choose == "8")
+		{
+
+		}
+		else if (choose == "0")
+		{
+
+		}
+		else
+		{
+			if (storageSize <= 0)
+			{
+				std::cout << "??????????? ?????? ??? ??????????????!\n";
+			}
+			Err();
+		}
+	}
+}
+
+void ShowStorage(int mode) {
+	if (mode == 0)
+	{
+		system("cls");
+		std::cout << "ID\t" << std::left << std::setw(25) << "???????? ??????\t\t" << "????\t" << "???-??\n";
+
+		for (size_t i = 0; i < storageSize; i++)
+		{
+			std::cout << idArr[i] << "\t" << std::left << std::setw(25) << nameArr[i] << "\t" << priceArr[i] << "\t" << countArr[i] << "\n";
+		}
+		system("pause");
+		system("cls");
+	}
+	else if (mode == 1)
+	{
+		std::cout << "ID\t" << std::left << std::setw(25) << "???????? ??????\t\t" << "???-??\n";
+
+		for (size_t i = 0; i < storageSize; i++)
+		{
+			std::cout << idArr[i] << "\t" << std::left << std::setw(25) << nameArr[i] << "\t" << countArr[i] << "\n";
+		}
+	}
+	else if (mode == 2)
+	{
+		std::cout << "ID\t" << std::left << std::setw(25) << "???????? ??????\t\t" << "????\n.";
+
+		for (size_t i = 0; i < storageSize; i++)
+		{
+			std::cout << idArr[i] << "\t" << std::left << std::setw(25) << nameArr[i] << "\t" << priceArr[i] << "\n";
+		}
+	}
+
+	else if (mode == 3)
+	{
+		std::cout << "ID\t" << std::left << std::setw(25) << "???????? ??????\n";
+
+		for (size_t i = 0; i < storageSize; i++)
+		{
+			std::cout << idArr[i] << "\t" << std::left << std::setw(25) << nameArr[i] << "\n";
+		}
+	}
+}
+
+void AddStorageItem() {
+	std::string chooseId, chooseCount, choose;
+	unsigned int id = 0, count = 0;
+
+	while (true)
+	{
+		system("cls");
+		ShowStorage(1);
+		std::cout << "??????? ID ?????? ??? \"exit\" ??? ?????? -> ";
+		Getline(chooseId);
+
+		if (chooseId == "exit")
+		{
+			std::cout << "?????? ??????? ?????????? ??????!\n";
+			Sleep(1500);
+			system("cls");
+			break;
+		}
+
+		std::cout << "??????? ???-?? ?????? ??? ?????????? -> ";
+		Getline(chooseCount);
+
+
+		if (IsNumber(chooseId) && IsNumber(chooseCount))
+		{
+			id = std::stoi(chooseId) - 1;
+			count = std::stoi(chooseCount);
+
+			if (id < 0 || id > storageSize - 1 || count < 0 || count > maxItemSize)
+			{
+				std::cout << "??????????? ID ??? ???-??\n????????????? ???-?? - " << maxItemSize;
+				Sleep(1500);
+			}
+			else
+			{
+				std::cout << std::left << std::setw(25) << nameArr[id] << "\t" << countArr[id] << " -----> " << countArr[id] + count << "\n\n";
+				std::cout << "???????????\n ?? - 1\t ??? - 2\n???? -> ";
+				Getline(choose);
+				if (choose == "1")
+				{
+					countArr[id] += count;
+					std::cout << "????? ??????? ???????!\n\n";
+					Sleep(1500);
+					system("cls");
+					break;
+				}
+				else if (choose == "2")
+				{
+					std::cout << "?????? ????????!\n";
+					Sleep(1500);
+				}
+				else
+				{
+					Err();
+				}
+			}
+		}
+	}
+}
+
+void RemoveStorageItem() {
+	std::string chooseId, chooseCount, choose;
+	unsigned int id = 0, count = 0;
+
+	while (true)
+	{
+		system("cls");
+		ShowStorage(1);
+		std::cout << "??????? ID ?????? ??? \"exit\" ??? ?????? -> ";
+		Getline(chooseId);
+
+		if (chooseId == "exit")
+		{
+			std::cout << "?????? ??????? ???????? ??????!\n";
+			Sleep(1500);
+			system("cls");
+			break;
+		}
+
+		std::cout << "??????? ???-?? ?????? ??? ???????? -> ";
+		Getline(chooseCount);
+
+
+		if (IsNumber(chooseId) && IsNumber(chooseCount))
+		{
+			id = std::stoi(chooseId) - 1;
+			count = std::stoi(chooseCount);
+
+			if (id < 0 || id > storageSize - 1 || count < 0 || count > countArr[id])
+			{
+				std::cout << "??????????? ID ??? ???-??\n????????????? ???-?? - " << maxItemSize;
+				Sleep(1500);
+			}
+			else
+			{
+				std::cout << std::left << std::setw(25) << nameArr[id] << "\t" << countArr[id] << " -----> " << countArr[id] - count << "\n\n";
+				std::cout << "???????????\n ?? - 1\t ??? - 2\n???? -> ";
+				Getline(choose);
+				if (choose == "1")
+				{
+					countArr[id] -= count;
+					std::cout << "????? ??????? ????????!\n\n";
+					Sleep(1500);
+					system("cls");
+					break;
+				}
+				else if (choose == "2")
+				{
+					std::cout << "?????? ????????!\n";
+					Sleep(1500);
+				}
+				else
+				{
+					Err();
+				}
+			}
+		}
+	}
+}
+
+void ChengePrice() {
+	std::string chooseId, choosePrice, choose;
+	unsigned int id = 0;
+	double newPrice;
+
+	while (true)
+	{
+		system("cls");
+		ShowStorage(2);
+		std::cout << "??????? ID ?????? ??? \"exit\" ??? ?????? -> ";
+		Getline(chooseId);
+
+		if (chooseId == "exit")
+		{
+			std::cout << "?????? ??????? ????????? ????!\n";
+			Sleep(1500);
+			system("cls");
+			break;
+		}
+
+		std::cout << "??????? ????? ???? ??? ?????? -> ";
+		Getline(choosePrice);
+
+
+		if (IsNumber(chooseId) && IsNumber(choosePrice))
+		{
+			id = std::stoi(chooseId) - 1;
+			newPrice = std::stod(choosePrice);
+
+			if (id < 0 || id > storageSize - 1 || newPrice < 0 || newPrice > 499999)
+			{
+				std::cout << "??????????? ID ??? ????\n????????????? ???? - " << 499999;
+				Sleep(1500);
+			}
+			else
+			{
+				std::cout << std::left << std::setw(25) << nameArr[id] << "\t" << priceArr[id] << " -----> " << countArr[id] - newPrice << "\n\n";
+				std::cout << "???????????\n ?? - 1\t ??? - 2\n???? -> ";
+				Getline(choose);
+				if (choose == "1")
+				{
+					priceArr[id] = newPrice;
+					std::cout << "???? ??????? ????????!\n\n";
+					Sleep(1500);
+					system("cls");
+					break;
+				}
+				else if (choose == "2")
+				{
+					std::cout << "?????? ????????!\n";
+					Sleep(1500);
+				}
+				else
+				{
+					Err();
+				}
+			}
+		}
+	}
+}
+
+void ChangeStorage() {
+	std::string choose;
+	while (true)
+	{
+		system("cls");
+		std::cout << "1 - ???????? ????? ?????\n";
+		std::cout << "2 - ???????? ???????? ??????\n";
+		std::cout << "3 - ??????? ?????\n";
+		std::cout << "0 - ????? ?? ????????? ??????\n";
+		std::cout << "???? -> ";
+		Getline(choose);
+		if (choose == "1")
+		{
+			AddNewItem();
+		}
+		else if (choose == "2" && storageSize > 0)
+		{
+			ChengeName();
+		}
+		else if (choose == "3" && storageSize > 0)
+		{
+			DeleteItem();
+		}
+		else if (choose == "0")
+		{
+			system("cls");
+			break;
+		}
+		else
+		{
+			Err();
+		}
+	}
+}
+
+void AddNewItem() {
+	std::string newName, newPrice, newCount, choose;
+	double price = 0.0, count = 0.0;
+	bool exit = true;
+
+
+	while (true)
+	{
+		while (true)
+		{
+			system("cls");
+
+			std::cout << "\t?????????? ?????? ??????!\n\n??????? \"exit\" ??? ??????????? ????????\n\n";
+
+			std::cout << "??????? ???????? ?????? ?????? -> ";
+
+			Getline(newName);
+
+			if (newName == "exit")
+			{
+				std::cout << "???????? ?????????? ?????? ????????!\n\n";
+				Sleep(1500);
+				exit = false;
+				break;
+			}
+
+			if (newName.size() <= 0 || newName.size() >= 60)
+			{
+				std::cout << "??????: ???????????? ????? ???????? 60 ????????\n";
+				Sleep(1500);
+				system("cls");
+			}
+			else
+			{
+				break;
+			}
+		}
+
+		while (exit)
+		{
+			std::cout << "??????? ???-?? ?????? ?????? -> ";
+			Getline(newCount);
+
+			if (newCount == "exit")
+			{
+				std::cout << "???????? ?????????? ?????? ????????!\n\n";
+				Sleep(1500);
+				exit = false;
+				break;
+			}
+
+			if (IsNumber(newCount))
+			{
+				count = std::stoi(newCount);
+				if (count > maxItemSize)
+				{
+					std::cout << "?????? ????????????? ??????? ???????! ?? ????? " << maxItemSize << " ??.\n\n";
+				}
+				else
+				{
+					break;
+				}
+			}
+		}
+
+		while (exit)
+		{
+			std::cout << "??????? ???? ?????? ?????? -> ";
+			Getline(newPrice);
+
+			if (newPrice == "exit")
+			{
+				std::cout << "???????? ?????????? ?????? ????????!\n\n";
+				Sleep(1500);
+				exit = false;
+				break;
+			}
+
+			if (IsNumber(newPrice))
+			{
+				price = std::stoi(newPrice);
+				if (price > 499999)
+				{
+					std::cout << "?????? ????????????? ??????? ???? ???????! ?? ????? " << 499999 << " ??.\n\n";
+					Sleep(1500);
+				}
+				else
+				{
+					break;
+				}
+			}
+
+		}
+
+		system("cls");
+
+		if (exit)
+		{
+			std::cout << "????? ?????: " << newName << "\n???-??: " << newCount << "\n????: " << price << "\n\n";
+			std::cout << "????????????\n1 - ??\t2 - ???\n???? -> ";
+			Getline(choose);
+
+			if (choose == "1")
+			{
+				storageSize++;
+				unsigned int* idArrTemp = new unsigned int[storageSize];
+				std::string* nameArrTemp = new std::string[storageSize];
+				unsigned int* countArrTemp = new unsigned int[storageSize];
+				double* priceArrTemp = new double[storageSize];
+
+				FillArr(idArrTemp, idArr, storageSize - 1);
+				FillArr(nameArrTemp, nameArr, storageSize - 1);
+				FillArr(countArrTemp, countArr, storageSize - 1);
+				FillArr(priceArrTemp, priceArr, storageSize - 1);
+
+				idArrTemp[storageSize - 1] = storageSize;
+				nameArrTemp[storageSize - 1] = newName;
+				priceArrTemp[storageSize - 1] = price;
+				countArrTemp[storageSize - 1] = count;
+
+				std::swap(idArr, idArrTemp);
+				std::swap(nameArr, nameArrTemp);
+				std::swap(countArr, countArrTemp);
+				std::swap(priceArr, priceArrTemp);
+
+				delete[]idArrTemp, nameArrTemp, priceArrTemp, countArrTemp;
+				std::cout << "???? ??????????...";
+				Sleep(2000);
+				std::cout << "????? ??????? ????????!\n\n";
+				Sleep(1500);
+			}
+			else if (choose == "2")
+			{
+				std::cout << "??????\n\n";
+				Sleep(1500);
+			}
+			else
+			{
+				Err();
+			}
+		}
+
+		if (!exit == false)
+		{
+			break;
+		}
+	}
+}
+
+void ChengeName() {
+	std::string newName, choose, chooseId;
+	unsigned int id = 0;
+
+	while (true)
+	{
+		system("cls");
+		ShowStorage(3);
+		std::cout << "??????? ID ?????? ??? \"exit\" ??? ?????? -> ";
+		Getline(chooseId);
+
+		if (chooseId == "exit")
+		{
+			std::cout << "???????? ????? ???????? ????????!\n\n";
+			Sleep(1500);
+			break;
+		}
+
+		std::cout << "??????? ???????? ?????? ?????? -> ";
+		Getline(newName);
+
+		if (newName.size() <= 0 || newName.size() >= 60 || newName == "exit")
+		{
+			std::cout << "??????: ???????????? ????? ???????? 60 ????????\n";
+			Sleep(1500);
+		}
+		else if (IsNumber(chooseId))
+		{
+			id = std::stoi(chooseId) - 1;
+
+			if (id < 0 || id > storageSize - 1)
+			{
+				std::cout << "?????? ID\n";
+				Sleep(1500);
+			}
+			else
+			{
+				std::cout << std::left << std::setw(25) << nameArr[id] << "\t" << newName[id] << " -----> " << newName << "\n\n";
+				std::cout << "???????????\n ?? - 1\t ??? - 2\n???? -> ";
+				Getline(choose);
+				if (choose == "1")
+				{
+					nameArr[id] = newName;
+					std::cout << "????????? ???????? ??????? ?????????\n";
+					Sleep(1500);
+					break;
+				}
+				else if (choose == "2")
+				{
+					std::cout << "??????\n";
+					Sleep(1500);
+				}
+				else
+				{
+					Err();
+				}
+			}
+		}
+	}
+}
+
+void DeleteItem() {
+	std::string chooseId, choose;
+	unsigned int id = 0;
+
+	while (true)
+	{
+		system("cls");
+		ShowStorage(3);
+		std::cout << "\n??????? ID ?????? ??? ???????? ??? \"exit\" ??? ??????";
+		Getline(chooseId);
+		if (chooseId == "exit")
+		{
+			std::cout << "???????? ???????? ?????? ????????!\n\n";
+			Sleep(1500);
+			break;
+		}
+
+		if (IsNumber(chooseId))
+		{
+			id = std::stoi(chooseId) - 1;
+			if (id < 0 || id > storageSize - 1)
+			{
+				std::cout << "?????? ID\n";
+				Sleep(1500);
+			}
+			else
+			{
+				std::cout << "????????? ????? -> " << nameArr[id] << "\n\n";
+				std::cout << "????????????\n1 - ??\t2 - ???\n???? -> ";
+				Getline(choose);
+
+				if (choose == "1")
+				{
+					storageSize--;
+					unsigned int* idArrTemp = new unsigned int[storageSize];
+					std::string* nameArrTemp = new std::string[storageSize];
+					unsigned int* countArrTemp = new unsigned int[storageSize];
+					double* priceArrTemp = new double[storageSize];
+
+					for (size_t i = 0, c = 0; i < storageSize; i++, c++)
+					{
+						if (id == c)
+						{
+							c++;
+						}
+						idArrTemp[i] = i + 1;
+						nameArrTemp[i] = nameArr[c];
+						countArrTemp[i] = countArr[c];
+						priceArrTemp[i] = priceArr[c];
+					}
+
+					std::swap(idArr, idArrTemp);
+					std::swap(nameArr, nameArrTemp);
+					std::swap(countArr, countArrTemp);
+					std::swap(priceArr, priceArrTemp);
+
+					delete[]idArrTemp, nameArrTemp, priceArrTemp, countArrTemp;
+					std::cout << "???? ??????????...";
+					Sleep(2000);
+					std::cout << "????? ??????? ??????!\n\n";
+					Sleep(1500);
+					break;
+				}
+				else if (choose == "2")
+				{
+					std::cout << "?????? ???????? ??????!\n";
+					Sleep(1500);
+				}
+				else
+				{
+					Err();
+				}
+			}
+		}
+	}
+}
+
+void SwohSuperAgminMenu() {
+	system("cls");
+
+	std::string choose;
+
+	while (true)
+	{
+		std::cout << "1 - ?????? ???????\n";
+		std::cout << "2 - ???????? ?????\n";
+		std::cout << "3 - ????????? ?????\n";
+		std::cout << "4 - ??????? ?????\n";
+		std::cout << "5 - ??????? ????\n";
+		std::cout << "6 - ????????????? ?????\n";
+		std::cout << "7 - ????????????? ????????\n";
+		std::cout << "8 - ????? ? ???????\n";
+		std::cout << "0 - ??????? ?????\n";
+		std::cout << "???? -> ";
+		Getline(choose);
+
+		if (choose == "1" && storageSize > 0)
+		{
+
+		}
+		else if (choose == "2" && storageSize > 0)
+		{
+			ShowStorage();
+		}
+		else if (choose == "3" && storageSize > 0)
+		{
+			AddStorageItem();
+		}
+		else if (choose == "4" && storageSize > 0)
+		{
+			RemoveStorageItem();
+		}
+		else if (choose == "5" && storageSize > 0)
+		{
+			ChengePrice();
+		}
+		else if (choose == "6")
+		{
+			ChangeStorage();
+		}
+		else if (choose == "7")
+		{
+			ChangeUserAccounts();
+		}
+		else if (choose == "8")
+		{
+
+		}
+		else if (choose == "0")
+		{
+
+		}
+		else
+		{
+			Err();
+		}
+	}
+}
